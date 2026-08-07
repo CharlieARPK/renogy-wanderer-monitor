@@ -420,8 +420,25 @@
     function readableError(error) {
       if (error?.name === "NotFoundError") return "Bluetooth機器が選択されませんでした。";
       if (error?.name === "SecurityError") return "Bluetoothを利用できません。HTTPSでページを開き、権限を確認してください。";
-      if (error?.name === "NetworkError") return "BLE機器へ接続できませんでした。機器の電源や接続状態を確認してください。";
+      if (error?.name === "NetworkError") return "BLE機器へ接続できませんでした。数秒待って再接続してください。改善しない場合はESP32を再起動してください。";
       return `接続エラーが発生しました：${error?.message || "詳細不明"}`;
+    }
+
+    async function restoreRememberedDevice() {
+      if (!navigator.bluetooth?.getDevices) return;
+
+      try {
+        const permittedDevices = await navigator.bluetooth.getDevices();
+        const rememberedDevice = permittedDevices.find((device) => device.name === DEVICE_NAME);
+        if (!rememberedDevice) return;
+
+        bluetoothDevice = rememberedDevice;
+        bluetoothDevice.addEventListener("gattserverdisconnected", handleDisconnected);
+        connectButton.textContent = "再接続";
+        console.log("許可済みBLE機器を復元しました:", bluetoothDevice.name);
+      } catch (error) {
+        console.warn("許可済みBLE機器を復元できませんでした:", error);
+      }
     }
 
     async function connectToDevice() {
@@ -469,6 +486,14 @@
     }
 
     connectButton.addEventListener("click", connectToDevice);
+    restoreRememberedDevice();
+
+    // リロード時にESP32へ切断を伝え、次の接続を受け付けやすくする。
+    window.addEventListener("pagehide", () => {
+      if (bluetoothDevice?.gatt?.connected) {
+        bluetoothDevice.gatt.disconnect();
+      }
+    });
   </script>
 </body>
 </html>
