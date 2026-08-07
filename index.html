@@ -326,6 +326,7 @@
     let textBuffer = "";
     let decoder = new TextDecoder("utf-8");
     let isConnecting = false;
+    let notificationFlushTimer = null;
 
     function setConnectionState(state, label) {
       connectionStatus.textContent = label;
@@ -386,6 +387,25 @@
       }
     }
 
+    function flushUnterminatedValues() {
+      notificationFlushTimer = null;
+      if (!textBuffer) return;
+
+      // 改行なしで「1通知＝1項目」のESP32実装にも対応する。
+      const keyPattern = [...VALID_KEYS]
+        .sort((a, b) => b.length - a.length)
+        .join("|");
+      const valuePattern = "[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)";
+      const completeBatchPattern = new RegExp(`^(?:(?:${keyPattern})=${valuePattern})+$`);
+
+      if (!completeBatchPattern.test(textBuffer)) return;
+
+      const itemStartPattern = new RegExp(`(?=(?:${keyPattern})=)`, "g");
+      const items = textBuffer.split(itemStartPattern).filter(Boolean);
+      textBuffer = "";
+      items.forEach(parseLine);
+    }
+
     function handleCharacteristicValueChanged(event) {
       const chunk = decoder.decode(event.target.value, { stream: true });
       console.log("BLE通知:", chunk);
@@ -394,6 +414,12 @@
       const lines = textBuffer.split("\n");
       textBuffer = lines.pop() ?? "";
       lines.forEach(parseLine);
+
+      clearTimeout(notificationFlushTimer);
+      if (textBuffer) {
+        // 分割通知を結合できるよう短時間待ってから、改行なしデータを確定する。
+        notificationFlushTimer = setTimeout(flushUnterminatedValues, 80);
+      }
 
       // 異常なデータでバッファが増え続けることを防ぐ。
       if (textBuffer.length > 1024) {
@@ -410,6 +436,8 @@
       }
       txCharacteristic = null;
       textBuffer = "";
+      clearTimeout(notificationFlushTimer);
+      notificationFlushTimer = null;
       decoder = new TextDecoder("utf-8");
       setConnectionState("", "未接続");
       connectButton.textContent = "再接続";
