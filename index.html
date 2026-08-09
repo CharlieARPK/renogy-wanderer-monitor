@@ -78,8 +78,8 @@
       position: relative;
       overflow: hidden;
       display: grid;
-      grid-template-columns: 1.25fr .75fr;
-      gap: 10px;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
       margin-bottom: 12px;
       padding: 17px;
       border: 1px solid rgba(255,212,92,.25);
@@ -90,13 +90,13 @@
     .savings-card::after { position: absolute; right: -28px; top: -42px; width: 130px; height: 130px; border-radius: 50%; background: rgba(255,212,92,.08); content: ""; }
     .saving-label { display: flex; align-items: center; gap: 6px; color: #dfe9d6; font-size: .76rem; font-weight: 750; }
     .saving-label svg { color: var(--sun); }
-    .saving-value { margin-top: 2px; color: var(--sun); font-size: clamp(2.15rem, 11vw, 3.5rem); font-weight: 900; line-height: 1.05; letter-spacing: -.05em; }
+    .saving-value { margin-top: 2px; color: var(--sun); font-size: clamp(2.35rem, 12vw, 3.8rem); font-weight: 900; line-height: 1.05; letter-spacing: -.05em; }
     .saving-value small { margin-left: 2px; font-size: .38em; letter-spacing: 0; }
     .saving-caption { margin-top: 6px; color: #aebbac; font-size: .7rem; }
-    .today-energy { position: relative; z-index: 1; align-self: center; padding-left: 12px; border-left: 1px solid rgba(255,255,255,.13); }
-    .today-energy span { display: block; color: var(--muted); font-size: .68rem; }
-    .today-energy strong { display: block; margin-top: 3px; font-size: clamp(1.15rem, 5vw, 1.65rem); white-space: nowrap; }
-    .today-energy small { color: var(--green); font-size: .58em; }
+    .today-saving { position: relative; z-index: 1; align-self: center; min-width: 92px; padding-left: 13px; border-left: 1px solid rgba(255,255,255,.13); }
+    .today-saving span { display: block; color: var(--muted); font-size: .66rem; }
+    .today-saving strong { display: block; margin: 2px 0 6px; color: var(--green-soft); font-size: 1.25rem; white-space: nowrap; }
+    .today-saving small { display: block; color: var(--muted); font-size: .6rem; white-space: nowrap; }
 
     .flow-card { overflow: hidden; margin-bottom: 12px; padding: 16px 13px 14px; border: 1px solid var(--line); border-radius: 24px; background: linear-gradient(180deg, rgba(16,30,24,.98), rgba(7,15,12,.98)); box-shadow: 0 18px 45px rgba(0,0,0,.25); }
     .flow-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin: 0 2px 10px; }
@@ -104,7 +104,7 @@
     .flow-heading p { margin: 2px 0 0; color: var(--muted); font-size: .68rem; }
     .state-pill { padding: 5px 9px; border: 1px solid rgba(39,232,135,.2); border-radius: 999px; background: rgba(39,232,135,.08); color: var(--green-soft); font-size: .66rem; font-weight: 800; white-space: nowrap; }
 
-    .energy-stage { position: relative; height: 500px; }
+    .energy-stage { position: relative; height: 230px; }
     .flow-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
     .flow-base { fill: none; stroke: rgba(148,168,158,.17); stroke-width: 3; stroke-linecap: round; }
     .flow-active { fill: none; stroke-linecap: round; opacity: 0; transition: stroke-width .45s ease, opacity .35s ease; }
@@ -114,26 +114,27 @@
     #loadFlow.active { animation-duration: var(--load-speed); }
     @keyframes energyFlow { to { stroke-dashoffset: -38; } }
 
-    .energy-node { position: absolute; z-index: 2; text-align: center; }
-    .solar-node { top: 5px; left: 50%; transform: translateX(-50%); }
-    .load-node { bottom: 4px; left: 50%; transform: translateX(-50%); }
-    .node-icon { display: grid; place-items: center; width: 62px; height: 62px; margin: 0 auto 6px; border: 1px solid rgba(255,255,255,.11); border-radius: 50%; background: #17221e; color: var(--muted); }
+    .energy-node { position: absolute; z-index: 2; top: 39px; width: 82px; text-align: center; }
+    .solar-node { left: 0; }
+    .load-node { right: 0; }
+    .node-icon { display: grid; place-items: center; width: 55px; height: 55px; margin: 0 auto 6px; border: 1px solid rgba(255,255,255,.11); border-radius: 50%; background: #17221e; color: var(--muted); }
     .solar-node .node-icon { border-color: rgba(255,212,92,.25); background: rgba(255,212,92,.09); color: var(--sun); box-shadow: 0 0 35px rgba(255,212,92,.08); }
     .load-node .node-icon { border-color: rgba(255,155,81,.2); background: rgba(255,155,81,.08); color: var(--orange); }
-    .node-label { color: var(--muted); font-size: .68rem; font-weight: 700; }
-    .node-power { display: block; font-size: 1.45rem; font-weight: 900; line-height: 1.15; }
+    .node-label { display: block; min-height: 2.4em; color: var(--muted); font-size: .61rem; font-weight: 700; }
+    .node-power { display: block; font-size: 1.2rem; font-weight: 900; line-height: 1.15; }
     .node-power small { color: var(--muted); font-size: .52em; }
 
-    .battery-orb { position: absolute; z-index: 3; top: 175px; left: 50%; width: 210px; height: 210px; transform: translateX(-50%); overflow: hidden; border: 1px solid rgba(255,255,255,.14); border-radius: 50%; background: linear-gradient(160deg, #202824, #0c1310); box-shadow: inset 0 1px 1px rgba(255,255,255,.1), 0 18px 50px rgba(0,0,0,.38), 0 0 40px rgba(39,232,135,.07); }
-    .battery-liquid { position: absolute; left: 0; right: 0; bottom: 0; height: 0%; background: linear-gradient(180deg, #36ee91, #13c86e); transition: height .7s cubic-bezier(.2,.8,.2,1); }
-    .battery-liquid::before { position: absolute; left: -10%; top: -10px; width: 120%; height: 22px; border-radius: 50%; background: #49f39c; opacity: .85; animation: wave 3.2s ease-in-out infinite alternate; content: ""; }
-    @keyframes wave { to { transform: translateX(5%) rotate(-1deg); } }
-    .orb-content { position: absolute; z-index: 2; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-shadow: 0 2px 10px rgba(0,0,0,.35); }
-    .orb-label { font-size: .7rem; font-weight: 800; letter-spacing: .08em; }
-    .orb-soc { font-size: 3.35rem; font-weight: 900; line-height: 1.05; letter-spacing: -.06em; }
-    .orb-soc small { font-size: .38em; letter-spacing: 0; }
-    .orb-charge { margin-top: 8px; padding: 5px 10px; border-radius: 999px; background: rgba(0,0,0,.22); font-size: .7rem; font-weight: 750; }
-    .orb-charge strong { color: #fff; }
+    .battery-pack { position: absolute; z-index: 3; top: 46px; left: 50%; width: 142px; height: 112px; transform: translateX(-50%); }
+    .battery-pack::after { position: absolute; right: -9px; top: 36px; width: 9px; height: 40px; border: 1px solid rgba(255,255,255,.22); border-left: 0; border-radius: 0 6px 6px 0; background: #25312c; content: ""; }
+    .battery-body { position: absolute; inset: 0; overflow: hidden; border: 2px solid rgba(255,255,255,.25); border-radius: 16px; background: linear-gradient(145deg,#202a25,#0b120f); box-shadow: inset 0 1px 1px rgba(255,255,255,.1),0 14px 38px rgba(0,0,0,.4),0 0 28px rgba(39,232,135,.07); }
+    .battery-liquid { position: absolute; inset: 0 auto 0 0; width: 0%; background: linear-gradient(90deg,#12c96b,#39ef91); transition: width .7s cubic-bezier(.2,.8,.2,1); }
+    .battery-liquid::after { position: absolute; top: 0; right: -10px; bottom: 0; width: 18px; background: linear-gradient(90deg,rgba(73,243,156,.75),transparent); content: ""; }
+    .pack-content { position: absolute; z-index: 2; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-shadow: 0 2px 8px rgba(0,0,0,.45); }
+    .pack-label { font-size: .56rem; font-weight: 850; letter-spacing: .1em; }
+    .pack-soc { font-size: 2.25rem; font-weight: 900; line-height: 1; letter-spacing: -.06em; }
+    .pack-soc small { font-size: .4em; letter-spacing: 0; }
+    .pack-charge { margin-top: 7px; padding: 4px 8px; border-radius: 999px; background: rgba(0,0,0,.26); font-size: .58rem; font-weight: 750; white-space: nowrap; }
+    .pack-charge strong { color: #fff; }
 
     .capacity { margin: 2px 2px 0; padding: 12px 13px; border-radius: 15px; background: rgba(255,255,255,.035); }
     .capacity-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 7px; color: var(--muted); font-size: .68rem; }
@@ -162,16 +163,20 @@
 
     @media (min-width: 620px) {
       .app { padding-inline: 22px; }
-      .energy-stage { height: 520px; }
-      .battery-orb { top: 182px; width: 225px; height: 225px; }
+      .energy-stage { height: 245px; }
+      .battery-pack { width: 158px; height: 120px; }
+      .energy-node { width: 105px; }
+      .node-power { font-size: 1.4rem; }
       .grid { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
     }
     @media (max-width: 350px) {
       .connect-button { padding-inline: 11px; }
-      .battery-orb { width: 190px; height: 190px; top: 184px; }
-      .orb-soc { font-size: 3rem; }
+      .battery-pack { width: 126px; height: 106px; }
+      .pack-soc { font-size: 2rem; }
+      .energy-node { width: 72px; }
+      .node-icon { width: 49px; height: 49px; }
       .savings-card { grid-template-columns: 1fr; }
-      .today-energy { padding: 8px 0 0; border-left: 0; border-top: 1px solid rgba(255,255,255,.12); }
+      .today-saving { padding: 8px 0 0; border-left: 0; border-top: 1px solid rgba(255,255,255,.12); }
     }
     @media (prefers-reduced-motion: reduce) {
       *,*::before,*::after { animation: none !important; transition: none !important; }
@@ -191,16 +196,16 @@
     </div>
     <p id="errorMessage" class="error" role="alert" aria-live="assertive"></p>
 
-    <section class="savings-card" aria-label="本日の節約効果">
+    <section class="savings-card" aria-label="今月の節約効果">
       <div>
         <div class="saving-label">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>
-          今日、太陽が稼いだ電気代
+          今月、太陽が稼いだ電気代
         </div>
         <div class="saving-value"><span id="savingYen">--</span><small>円</small></div>
-        <div class="saving-caption">買わずにすんだ電気代の目安</div>
+        <div class="saving-caption">このスマホで記録した <span id="monthEnergy">--</span> Wh分</div>
       </div>
-      <div class="today-energy"><span>今日の発電</span><strong><span data-value="today_wh">--</span> <small>Wh</small></strong></div>
+      <div class="today-saving"><span>今日の分</span><strong><span id="todaySavingYen">--</span>円</strong><small><span data-value="today_wh">--</span> Wh 発電</small></div>
     </section>
 
     <section class="flow-card" aria-label="現在の電力フロー">
@@ -210,11 +215,11 @@
       </div>
 
       <div class="energy-stage">
-        <svg class="flow-svg" viewBox="0 0 400 500" preserveAspectRatio="none" aria-hidden="true">
-          <path class="flow-base" d="M200 105 L200 192"/>
-          <path id="pvFlow" class="flow-active" d="M200 105 L200 192"/>
-          <path class="flow-base" d="M200 373 L200 430"/>
-          <path id="loadFlow" class="flow-active" d="M200 373 L200 430"/>
+        <svg class="flow-svg" viewBox="0 0 400 230" preserveAspectRatio="none" aria-hidden="true">
+          <path class="flow-base" d="M78 104 L127 104"/>
+          <path id="pvFlow" class="flow-active" d="M78 104 L127 104"/>
+          <path class="flow-base" d="M274 104 L323 104"/>
+          <path id="loadFlow" class="flow-active" d="M274 104 L323 104"/>
         </svg>
 
         <div class="energy-node solar-node">
@@ -225,12 +230,14 @@
           <strong class="node-power"><span data-value="pv_w">--</span><small> W</small></strong>
         </div>
 
-        <div class="battery-orb">
-          <div id="batteryLiquid" class="battery-liquid"></div>
-          <div class="orb-content">
-            <span class="orb-label">BATTERY</span>
-            <strong class="orb-soc"><span data-value="soc">--</span><small>%</small></strong>
-            <span class="orb-charge">充電中 <strong><span data-value="charge_w">--</span> W</strong></span>
+        <div class="battery-pack">
+          <div class="battery-body">
+            <div id="batteryLiquid" class="battery-liquid"></div>
+            <div class="pack-content">
+              <span class="pack-label">BATTERY</span>
+              <strong class="pack-soc"><span data-value="soc">--</span><small>%</small></strong>
+              <span class="pack-charge">充電 <strong><span data-value="charge_w">--</span> W</strong></span>
+            </div>
           </div>
         </div>
 
@@ -238,7 +245,7 @@
           <div class="node-icon">
             <svg width="31" height="31" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M16 42h16M20 35v7M28 35v7M13 27h22" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M13 27c-2-2-3-5-3-8 0-8 6-14 14-14s14 6 14 14c0 3-1 6-3 8l-4 8H17l-4-8Z" stroke="currentColor" stroke-width="2.5"/></svg>
           </div>
-          <span class="node-label">LOAD端子で使用中</span>
+          <span class="node-label">Renogy LOAD端子</span>
           <strong class="node-power"><span data-value="load_w">--</span><small> W</small></strong>
         </div>
       </div>
@@ -307,6 +314,8 @@
     const pvFlow = document.getElementById("pvFlow");
     const loadFlow = document.getElementById("loadFlow");
     const savingYen = document.getElementById("savingYen");
+    const todaySavingYen = document.getElementById("todaySavingYen");
+    const monthEnergy = document.getElementById("monthEnergy");
     const rateInput = document.getElementById("rateInput");
 
     let bluetoothDevice = null;
@@ -317,8 +326,39 @@
     let notificationFlushTimer = null;
     const liveData = {};
 
-    const savedRate = Number(localStorage.getItem("renogyElectricityRate"));
+    const storedRate = localStorage.getItem("renogyElectricityRate");
+    const savedRate = storedRate === null ? Number.NaN : Number(storedRate);
     if (Number.isFinite(savedRate) && savedRate >= 0) rateInput.value = String(savedRate);
+
+    function localDateKey(date = new Date()) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+    function readDailyHistory() {
+      try {
+        const history = JSON.parse(localStorage.getItem("renogyDailyWh") || "{}");
+        return history && typeof history === "object" ? history : {};
+      } catch { return {}; }
+    }
+    function recordTodayEnergy(todayWh) {
+      const history = readDailyHistory();
+      const todayKey = localDateKey();
+      history[todayKey] = Math.max(Number(history[todayKey]) || 0, todayWh);
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - 400);
+      const cutoffKey = localDateKey(cutoff);
+      Object.keys(history).forEach((key) => { if (key < cutoffKey) delete history[key]; });
+      try { localStorage.setItem("renogyDailyWh", JSON.stringify(history)); } catch {}
+      return history;
+    }
+    function currentMonthWh(history) {
+      const prefix = localDateKey().slice(0, 7);
+      return Object.entries(history)
+        .filter(([key]) => key.startsWith(prefix))
+        .reduce((sum, [, wh]) => sum + (Number(wh) || 0), 0);
+    }
 
     function setConnectionState(state, label) {
       connectionStatus.textContent = label;
@@ -341,7 +381,7 @@
       const loadW = Number(liveData.load_w);
       const todayWh = Number(liveData.today_wh);
 
-      if (Number.isFinite(soc)) batteryLiquid.style.height = `${Math.min(100, Math.max(0, soc))}%`;
+      if (Number.isFinite(soc)) batteryLiquid.style.width = `${Math.min(100, Math.max(0, soc))}%`;
       if (Number.isFinite(pvW)) {
         const utilization = Math.min(100, Math.max(0, pvW / PANEL_MAX_W * 100));
         panelPercent.textContent = utilization.toFixed(0);
@@ -359,7 +399,16 @@
       }
       if (Number.isFinite(todayWh)) {
         const rate = Number(rateInput.value);
-        savingYen.textContent = Number.isFinite(rate) ? (todayWh / 1000 * rate).toFixed(2) : "--";
+        const history = recordTodayEnergy(todayWh);
+        const monthWh = currentMonthWh(history);
+        monthEnergy.textContent = Math.round(monthWh).toLocaleString("ja-JP");
+        if (Number.isFinite(rate)) {
+          savingYen.textContent = (monthWh / 1000 * rate).toFixed(2);
+          todaySavingYen.textContent = (todayWh / 1000 * rate).toFixed(2);
+        } else {
+          savingYen.textContent = "--";
+          todaySavingYen.textContent = "--";
+        }
       }
     }
 
