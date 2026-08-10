@@ -474,11 +474,23 @@
       return `接続エラー：${error?.message || "詳細不明"}`;
     }
     async function restoreRememberedDevice() {
-      if (!navigator.bluetooth?.getDevices) return;
+      if (!navigator.bluetooth?.getDevices) {
+        console.info("このChromeでは許可済みBluetooth機器の自動取得に対応していません。");
+        return;
+      }
       try {
-        const remembered = (await navigator.bluetooth.getDevices()).find((device) => device.name === DEVICE_NAME);
-        if (!remembered) return;
+        const permittedDevices = await navigator.bluetooth.getDevices();
+        console.log("許可済みBluetooth機器:", permittedDevices.map((device) => ({id:device.id,name:device.name})));
+        if (!permittedDevices.length) {
+          console.info("許可済み機器がないため、Bluetooth接続ボタンでの選択が必要です。");
+          return;
+        }
+        const savedDeviceId = localStorage.getItem("renogyBleDeviceId");
+        const remembered = permittedDevices.find((device) => device.id === savedDeviceId)
+          || permittedDevices.find((device) => device.name === DEVICE_NAME)
+          || permittedDevices[0];
         bluetoothDevice=remembered;
+        localStorage.setItem("renogyBleDeviceId", bluetoothDevice.id);
         bluetoothDevice.addEventListener("gattserverdisconnected",handleDisconnected);
         await connectToDevice(true);
       } catch (error) { console.warn("許可済み機器の復元失敗:",error); }
@@ -502,6 +514,7 @@
         if (!bluetoothDevice) {
           if (automatic) return;
           bluetoothDevice=await navigator.bluetooth.requestDevice({filters:[{name:DEVICE_NAME}],optionalServices:[SERVICE_UUID]});
+          localStorage.setItem("renogyBleDeviceId", bluetoothDevice.id);
           bluetoothDevice.addEventListener("gattserverdisconnected",handleDisconnected);
         }
 
