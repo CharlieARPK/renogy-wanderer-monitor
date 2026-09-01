@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#06110d">
-  <title>Renogy Wanderer Solar Flow</title>
+  <title>Renogy Monitor Solar Flow</title>
   <style>
     :root {
       color-scheme: dark;
@@ -21,6 +21,7 @@
       --line: rgba(255,255,255,.09);
       --pv-width: 3px;
       --load-width: 3px;
+      --battery-glow: rgba(39,232,135,.07);
       --pv-speed: 2.2s;
       --load-speed: 2.2s;
     }
@@ -74,29 +75,9 @@
     .error { display: none; margin: 0 0 12px; padding: 11px 13px; border: 1px solid rgba(255,118,118,.3); border-radius: 13px; background: rgba(255,118,118,.09); color: #ffcaca; font-size: .84rem; }
     .error.visible { display: block; }
 
-    .savings-card {
-      position: relative;
-      overflow: hidden;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 14px;
-      margin-bottom: 12px;
-      padding: 17px;
-      border: 1px solid rgba(255,212,92,.25);
-      border-radius: 20px;
-      background: linear-gradient(135deg, #213018, #10251b 57%, #0d1d17);
-      box-shadow: 0 16px 45px rgba(0,0,0,.3);
-    }
-    .savings-card::after { position: absolute; right: -28px; top: -42px; width: 130px; height: 130px; border-radius: 50%; background: rgba(255,212,92,.08); content: ""; }
-    .saving-label { display: flex; align-items: center; gap: 6px; color: #dfe9d6; font-size: .76rem; font-weight: 750; }
-    .saving-label svg { color: var(--sun); }
-    .saving-value { margin-top: 2px; color: var(--sun); font-size: clamp(2.35rem, 12vw, 3.8rem); font-weight: 900; line-height: 1.05; letter-spacing: -.05em; }
-    .saving-value small { margin-left: 2px; font-size: .38em; letter-spacing: 0; }
-    .saving-caption { margin-top: 6px; color: #aebbac; font-size: .7rem; }
-    .today-saving { position: relative; z-index: 1; align-self: center; min-width: 92px; padding-left: 13px; border-left: 1px solid rgba(255,255,255,.13); }
-    .today-saving span { display: block; color: var(--muted); font-size: .66rem; }
-    .today-saving strong { display: block; margin: 2px 0 6px; color: var(--green-soft); font-size: 1.25rem; white-space: nowrap; }
-    .today-saving small { display: block; color: var(--muted); font-size: .6rem; white-space: nowrap; }
+    .renogy-error { display: none; align-items: center; gap: 9px; margin: 0 0 12px; padding: 11px 13px; border: 1px solid rgba(255,155,81,.34); border-radius: 13px; background: rgba(255,155,81,.1); color: #ffd5b5; font-size: .82rem; font-weight: 750; }
+    .renogy-error.visible { display: flex; }
+    .renogy-error small { color: #c6a68e; font-weight: 600; }
 
     .flow-card { overflow: hidden; margin-bottom: 12px; padding: 16px 13px 14px; border: 1px solid var(--line); border-radius: 24px; background: linear-gradient(180deg, rgba(16,30,24,.98), rgba(7,15,12,.98)); box-shadow: 0 18px 45px rgba(0,0,0,.25); }
     .flow-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin: 0 2px 10px; }
@@ -126,14 +107,16 @@
 
     .battery-pack { position: absolute; z-index: 3; top: 46px; left: 50%; width: 142px; height: 112px; transform: translateX(-50%); }
     .battery-pack::after { position: absolute; right: -9px; top: 36px; width: 9px; height: 40px; border: 1px solid rgba(255,255,255,.22); border-left: 0; border-radius: 0 6px 6px 0; background: #25312c; content: ""; }
-    .battery-body { position: absolute; inset: 0; overflow: hidden; border: 2px solid rgba(255,255,255,.25); border-radius: 16px; background: linear-gradient(145deg,#202a25,#0b120f); box-shadow: inset 0 1px 1px rgba(255,255,255,.1),0 14px 38px rgba(0,0,0,.4),0 0 28px rgba(39,232,135,.07); }
+    .battery-body { position: absolute; inset: 0; overflow: hidden; border: 2px solid rgba(255,255,255,.25); border-radius: 16px; background: linear-gradient(145deg,#202a25,#0b120f); box-shadow: inset 0 1px 1px rgba(255,255,255,.1),0 14px 38px rgba(0,0,0,.4),0 0 28px var(--battery-glow); transition: border-color .35s ease, box-shadow .35s ease; }
+    .battery-body.charging { border-color: rgba(39,232,135,.7); }
+    .battery-body.discharging { border-color: rgba(255,155,81,.7); }
     .battery-liquid { position: absolute; inset: 0 auto 0 0; width: 0%; background: linear-gradient(90deg,#12c96b,#39ef91); transition: width .7s cubic-bezier(.2,.8,.2,1); }
     .battery-liquid::after { position: absolute; top: 0; right: -10px; bottom: 0; width: 18px; background: linear-gradient(90deg,rgba(73,243,156,.75),transparent); content: ""; }
     .pack-content { position: absolute; z-index: 2; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-shadow: 0 2px 8px rgba(0,0,0,.45); }
     .pack-label { font-size: .56rem; font-weight: 850; letter-spacing: .1em; }
     .pack-soc { font-size: 2.25rem; font-weight: 900; line-height: 1; letter-spacing: -.06em; }
     .pack-soc small { font-size: .4em; letter-spacing: 0; }
-    .pack-charge { margin-top: 7px; padding: 4px 8px; border-radius: 999px; background: rgba(0,0,0,.26); font-size: .58rem; font-weight: 750; white-space: nowrap; }
+    .pack-charge { margin-top: 7px; padding: 4px 8px; border-radius: 999px; background: rgba(0,0,0,.3); font-size: .58rem; font-weight: 750; white-space: nowrap; }
     .pack-charge strong { color: #fff; }
 
     .capacity { margin: 2px 2px 0; padding: 12px 13px; border-radius: 15px; background: rgba(255,255,255,.035); }
@@ -147,11 +130,6 @@
     .quick-label { color: var(--muted); font-size: .65rem; }
     .quick-value { margin-top: 4px; font-size: clamp(1rem, 5vw, 1.35rem); font-weight: 850; white-space: nowrap; }
     .quick-value small { color: var(--muted); font-size: .52em; }
-
-    details.rate-settings { margin-bottom: 16px; border: 1px solid var(--line); border-radius: 14px; background: rgba(13,24,20,.7); }
-    details.rate-settings summary { padding: 11px 13px; color: var(--muted); font-size: .72rem; cursor: pointer; }
-    .rate-body { display: flex; align-items: center; gap: 8px; padding: 0 13px 13px; color: var(--muted); font-size: .75rem; }
-    .rate-body input { width: 80px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 9px; background: #07100c; color: var(--text); }
 
     .section-title { margin: 22px 2px 9px; color: #c8d5ce; font-size: .76rem; font-weight: 850; letter-spacing: .08em; }
     .grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
@@ -175,8 +153,6 @@
       .pack-soc { font-size: 2rem; }
       .energy-node { width: 72px; }
       .node-icon { width: 49px; height: 49px; }
-      .savings-card { grid-template-columns: 1fr; }
-      .today-saving { padding: 8px 0 0; border-left: 0; border-top: 1px solid rgba(255,255,255,.12); }
     }
     @media (prefers-reduced-motion: reduce) {
       *,*::before,*::after { animation: none !important; transition: none !important; }
@@ -186,7 +162,7 @@
 <body>
   <main class="app">
     <header>
-      <div><p class="brand-small">SOLAR FLOW</p><h1>Renogy Wanderer</h1></div>
+      <div><p class="brand-small">SOLAR FLOW</p><h1>Renogy Monitor</h1></div>
       <button id="connectButton" class="connect-button" type="button">Bluetooth接続</button>
     </header>
 
@@ -195,18 +171,9 @@
       <span>最終更新 <b id="lastUpdated">--</b></span>
     </div>
     <p id="errorMessage" class="error" role="alert" aria-live="assertive"></p>
-
-    <section class="savings-card" aria-label="今月の節約効果">
-      <div>
-        <div class="saving-label">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>
-          今月、太陽が稼いだ電気代
-        </div>
-        <div class="saving-value"><span id="savingYen">--</span><small>円</small></div>
-        <div class="saving-caption">このスマホで記録した <span id="monthEnergy">--</span> Wh分</div>
-      </div>
-      <div class="today-saving"><span>今日の分</span><strong><span id="todaySavingYen">--</span>円</strong><small><span data-value="today_wh">--</span> Wh 発電</small></div>
-    </section>
+    <div id="renogyError" class="renogy-error" role="status" aria-live="polite">
+      <span>⚠ Renogy通信エラー</span><small>BLEとシャント測定は動作中です</small>
+    </div>
 
     <section class="flow-card" aria-label="現在の電力フロー">
       <div class="flow-heading">
@@ -226,17 +193,17 @@
           <div class="node-icon">
             <svg width="34" height="34" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="15" r="7" fill="currentColor"/><path d="M24 2v4M24 24v4M11 15H7M41 15h-4M14.8 5.8l2.8 2.8M33.2 21.2l2.8 2.8M36 5.8l-2.8 2.8M14.8 24l2.8-2.8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M10 34h28l4 11H6l4-11Z" stroke="currentColor" stroke-width="2.5"/><path d="m17 34-1 11M31 34l1 11M8 39h32" stroke="currentColor" stroke-width="2"/></svg>
           </div>
-          <span class="node-label">太陽光から入力</span>
-          <strong class="node-power"><span data-value="pv_w">--</span><small> W</small></strong>
+          <span class="node-label">ソーラー発電</span>
+          <strong class="node-power"><span data-value="pvw">--</span><small> W</small></strong>
         </div>
 
         <div class="battery-pack">
-          <div class="battery-body">
+          <div id="batteryBody" class="battery-body">
             <div id="batteryLiquid" class="battery-liquid"></div>
             <div class="pack-content">
               <span class="pack-label">BATTERY</span>
               <strong class="pack-soc"><span data-value="soc">--</span><small>%</small></strong>
-              <span class="pack-charge">充電 <strong><span data-value="charge_w">--</span> W</strong></span>
+              <span class="pack-charge"><span id="batteryMode">待機</span> <strong><span id="batteryFlowPower">--</span> W</strong></span>
             </div>
           </div>
         </div>
@@ -245,8 +212,8 @@
           <div class="node-icon">
             <svg width="31" height="31" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M16 42h16M20 35v7M28 35v7M13 27h22" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M13 27c-2-2-3-5-3-8 0-8 6-14 14-14s14 6 14 14c0 3-1 6-3 8l-4 8H17l-4-8Z" stroke="currentColor" stroke-width="2.5"/></svg>
           </div>
-          <span class="node-label">Renogy LOAD端子</span>
-          <strong class="node-power"><span data-value="load_w">--</span><small> W</small></strong>
+          <span class="node-label">使用電力</span>
+          <strong class="node-power"><span data-value="loadw">--</span><small> W</small></strong>
         </div>
       </div>
 
@@ -257,66 +224,59 @@
     </section>
 
     <section class="quick-stats" aria-label="主要な測定値">
-      <div class="quick-card"><div class="quick-label">充電電流</div><div class="quick-value"><span data-value="charge_a">--</span><small> A</small></div></div>
-      <div class="quick-card"><div class="quick-label">バッテリー</div><div class="quick-value"><span data-value="battery_v">--</span><small> V</small></div></div>
-      <div class="quick-card"><div class="quick-label">本体温度</div><div class="quick-value"><span data-value="temp_c">--</span><small> ℃</small></div></div>
+      <div class="quick-card"><div class="quick-label">バッテリー正味電流</div><div class="quick-value"><span data-value="ba">--</span><small> A</small></div></div>
+      <div class="quick-card"><div class="quick-label">バッテリー電圧</div><div class="quick-value"><span data-value="bv">--</span><small> V</small></div></div>
+      <div class="quick-card"><div class="quick-label">使用電力</div><div class="quick-value"><span data-value="loadw">--</span><small> W</small></div></div>
     </section>
 
-    <details class="rate-settings">
-      <summary>節約額の計算設定</summary>
-      <div class="rate-body"><label for="rateInput">電気料金単価</label><input id="rateInput" type="number" min="0" max="200" step="0.1" inputmode="decimal" value="31"><span>円/kWh</span></div>
-    </details>
-
-    <div class="section-title">バッテリー・充電</div>
+    <div class="section-title">バッテリー（シャント測定）</div>
     <section class="grid">
-      <article class="card"><div class="card-label">バッテリー残量</div><div class="card-value"><span data-value="soc">--</span><span class="unit">%</span></div></article>
-      <article class="card"><div class="card-label">バッテリー電圧</div><div class="card-value"><span data-value="battery_v">--</span><span class="unit">V</span></div></article>
-      <article class="card"><div class="card-label">充電電流</div><div class="card-value"><span data-value="charge_a">--</span><span class="unit">A</span></div></article>
-      <article class="card"><div class="card-label">充電電力</div><div class="card-value"><span data-value="charge_w">--</span><span class="unit">W</span></div></article>
+      <article class="card"><div class="card-label">バッテリー残量（参考）</div><div class="card-value"><span data-value="soc">--</span><span class="unit">%</span></div></article>
+      <article class="card"><div class="card-label">バッテリー電圧</div><div class="card-value"><span data-value="bv">--</span><span class="unit">V</span></div></article>
+      <article class="card"><div class="card-label">正味電流（＋充電／－放電）</div><div class="card-value"><span data-value="ba">--</span><span class="unit">A</span></div></article>
+      <article class="card"><div class="card-label">正味電力（＋充電／－放電）</div><div class="card-value"><span data-value="bw">--</span><span class="unit">W</span></div></article>
     </section>
 
     <div class="section-title">ソーラーパネル（最大100W）</div>
     <section class="grid">
-      <article class="card"><div class="card-label">PV電圧</div><div class="card-value"><span data-value="pv_v">--</span><span class="unit">V</span></div></article>
-      <article class="card"><div class="card-label">PV電流</div><div class="card-value"><span data-value="pv_a">--</span><span class="unit">A</span></div></article>
-      <article class="card"><div class="card-label">PV電力</div><div class="card-value"><span data-value="pv_w">--</span><span class="unit">W</span></div></article>
+      <article class="card"><div class="card-label">PV電圧</div><div class="card-value"><span data-value="pvv">--</span><span class="unit">V</span></div></article>
+      <article class="card"><div class="card-label">PV電流</div><div class="card-value"><span data-value="pva">--</span><span class="unit">A</span></div></article>
+      <article class="card"><div class="card-label">ソーラー発電</div><div class="card-value"><span data-value="pvw">--</span><span class="unit">W</span></div></article>
     </section>
 
-    <div class="section-title">負荷・コントローラー</div>
+    <div class="section-title">システム・コントローラー</div>
     <section class="grid">
-      <article class="card"><div class="card-label">負荷電圧</div><div class="card-value"><span data-value="load_v">--</span><span class="unit">V</span></div></article>
-      <article class="card"><div class="card-label">負荷電流</div><div class="card-value"><span data-value="load_a">--</span><span class="unit">A</span></div></article>
-      <article class="card"><div class="card-label">負荷電力</div><div class="card-value"><span data-value="load_w">--</span><span class="unit">W</span></div></article>
-      <article class="card"><div class="card-label">コントローラー温度</div><div class="card-value"><span data-value="temp_c">--</span><span class="unit">℃</span></div></article>
-      <article class="card"><div class="card-label">本日の発電量</div><div class="card-value"><span data-value="today_wh">--</span><span class="unit">Wh</span></div></article>
+      <article class="card"><div class="card-label">使用電力（推定）</div><div class="card-value"><span data-value="loadw">--</span><span class="unit">W</span></div></article>
+      <article class="card"><div class="card-label">コントローラー温度</div><div class="card-value"><span data-value="temp">--</span><span class="unit">℃</span></div></article>
     </section>
     <footer>ESP32 BLE · Nordic UART Service</footer>
   </main>
 
   <script>
     "use strict";
-    const DEVICE_NAME = "Renogy-Wanderer";
+    const DEVICE_NAME = "Renogy-Monitor";
     const SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
     const TX_CHARACTERISTIC_UUID = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
     const PANEL_MAX_W = 100;
-    const VALID_KEYS = new Set(["soc","battery_v","charge_a","charge_w","pv_v","pv_a","pv_w","load_v","load_a","load_w","temp_c","today_wh","state","end"]);
-    const STATE_LABELS = {0:"停止",1:"起動中",2:"充電中",3:"均等充電",4:"ブースト充電",5:"フロート充電",6:"電流制限中"};
+    const VALID_KEYS = new Set(["ok","soc","bv","ba","bw","pvv","pva","pvw","temp","loadw","end"]);
+    const RENOGY_KEYS = new Set(["ok","soc","bv","pvv","pva","pvw","temp"]);
+    const SHUNT_KEYS = new Set(["ba","bw"]);
 
     const connectButton = document.getElementById("connectButton");
     const connectionStatus = document.getElementById("connectionStatus");
     const statusDot = document.getElementById("statusDot");
     const lastUpdated = document.getElementById("lastUpdated");
     const errorMessage = document.getElementById("errorMessage");
+    const renogyError = document.getElementById("renogyError");
     const chargeState = document.getElementById("chargeState");
+    const batteryBody = document.getElementById("batteryBody");
     const batteryLiquid = document.getElementById("batteryLiquid");
+    const batteryMode = document.getElementById("batteryMode");
+    const batteryFlowPower = document.getElementById("batteryFlowPower");
     const capacityBar = document.getElementById("capacityBar");
     const panelPercent = document.getElementById("panelPercent");
     const pvFlow = document.getElementById("pvFlow");
     const loadFlow = document.getElementById("loadFlow");
-    const savingYen = document.getElementById("savingYen");
-    const todaySavingYen = document.getElementById("todaySavingYen");
-    const monthEnergy = document.getElementById("monthEnergy");
-    const rateInput = document.getElementById("rateInput");
 
     let bluetoothDevice = null;
     let txCharacteristic = null;
@@ -324,41 +284,12 @@
     let decoder = new TextDecoder("utf-8");
     let isConnecting = false;
     let notificationFlushTimer = null;
-    const liveData = {};
-
-    const storedRate = localStorage.getItem("renogyElectricityRate");
-    const savedRate = storedRate === null ? Number.NaN : Number(storedRate);
-    if (Number.isFinite(savedRate) && savedRate >= 0) rateInput.value = String(savedRate);
-
-    function localDateKey(date = new Date()) {
-      const year = date.getFullYear();
-      const month = String(date.getMonth() + 1).padStart(2, "0");
-      const day = String(date.getDate()).padStart(2, "0");
-      return `${year}-${month}-${day}`;
-    }
-    function readDailyHistory() {
-      try {
-        const history = JSON.parse(localStorage.getItem("renogyDailyWh") || "{}");
-        return history && typeof history === "object" ? history : {};
-      } catch { return {}; }
-    }
-    function recordTodayEnergy(todayWh) {
-      const history = readDailyHistory();
-      const todayKey = localDateKey();
-      history[todayKey] = Math.max(Number(history[todayKey]) || 0, todayWh);
-      const cutoff = new Date();
-      cutoff.setDate(cutoff.getDate() - 400);
-      const cutoffKey = localDateKey(cutoff);
-      Object.keys(history).forEach((key) => { if (key < cutoffKey) delete history[key]; });
-      try { localStorage.setItem("renogyDailyWh", JSON.stringify(history)); } catch {}
-      return history;
-    }
-    function currentMonthWh(history) {
-      const prefix = localDateKey().slice(0, 7);
-      return Object.entries(history)
-        .filter(([key]) => key.startsWith(prefix))
-        .reduce((sum, [, wh]) => sum + (Number(wh) || 0), 0);
-    }
+    let pendingData = {};
+    const measurements = {
+      renogy: { ok:null, soc:null, bv:null, pvv:null, pva:null, pvw:null, temp:null },
+      shunt: { ba:null, bw:null },
+      derived: { loadw:null }
+    };
 
     function setConnectionState(state, label) {
       connectionStatus.textContent = label;
@@ -371,52 +302,83 @@
     function setValue(key, value) {
       document.querySelectorAll(`[data-value="${key}"]`).forEach((element) => { element.textContent = value; });
     }
+    function finite(value) { return Number.isFinite(Number(value)); }
+    function fixed(value, digits) { return finite(value) ? Number(value).toFixed(digits) : "--"; }
+    function signed(value, digits) {
+      if (!finite(value)) return "--";
+      const number = Number(value);
+      const prefix = number > 0 ? "+" : "";
+      return `${prefix}${number.toFixed(digits)}`;
+    }
     function flowScale(power) {
       const ratio = Math.min(1, Math.max(0, power / PANEL_MAX_W));
       return { width: 2.5 + ratio * 8, speed: 2.6 - ratio * 2.05 };
     }
     function updateEnergyUI() {
-      const soc = Number(liveData.soc);
-      const pvW = Number(liveData.pv_w);
-      const loadW = Number(liveData.load_w);
-      const todayWh = Number(liveData.today_wh);
+      const {soc, pvw:pvW} = measurements.renogy;
+      const {ba, bw} = measurements.shunt;
+      const {loadw:loadW} = measurements.derived;
 
-      if (Number.isFinite(soc)) batteryLiquid.style.width = `${Math.min(100, Math.max(0, soc))}%`;
-      if (Number.isFinite(pvW)) {
+      setValue("soc", fixed(soc,0));
+      setValue("bv", fixed(measurements.renogy.bv,1));
+      setValue("ba", signed(ba,3));
+      setValue("bw", signed(bw,1));
+      setValue("pvv", fixed(measurements.renogy.pvv,1));
+      setValue("pva", fixed(measurements.renogy.pva,2));
+      setValue("pvw", fixed(pvW,1));
+      setValue("temp", fixed(measurements.renogy.temp,0));
+      setValue("loadw", fixed(loadW,1));
+
+      if (finite(soc)) batteryLiquid.style.width = `${Math.min(100, Math.max(0, Number(soc)))}%`;
+      if (finite(pvW)) {
         const utilization = Math.min(100, Math.max(0, pvW / PANEL_MAX_W * 100));
         panelPercent.textContent = utilization.toFixed(0);
         capacityBar.style.width = `${utilization}%`;
         const pvStyle = flowScale(pvW);
         document.documentElement.style.setProperty("--pv-width", `${pvStyle.width.toFixed(1)}px`);
         document.documentElement.style.setProperty("--pv-speed", `${pvStyle.speed.toFixed(2)}s`);
-        pvFlow.classList.toggle("active", pvW > .05);
+        pvFlow.classList.toggle("active", Number(pvW) > .05);
       }
-      if (Number.isFinite(loadW)) {
+      if (finite(loadW)) {
         const loadStyle = flowScale(loadW);
         document.documentElement.style.setProperty("--load-width", `${loadStyle.width.toFixed(1)}px`);
         document.documentElement.style.setProperty("--load-speed", `${loadStyle.speed.toFixed(2)}s`);
-        loadFlow.classList.toggle("active", loadW > .05);
+        loadFlow.classList.toggle("active", Number(loadW) > .05);
       }
-      if (Number.isFinite(todayWh)) {
-        const rate = Number(rateInput.value);
-        const history = recordTodayEnergy(todayWh);
-        const monthWh = currentMonthWh(history);
-        monthEnergy.textContent = Math.round(monthWh).toLocaleString("ja-JP");
-        if (Number.isFinite(rate)) {
-          savingYen.textContent = (monthWh / 1000 * rate).toFixed(2);
-          todaySavingYen.textContent = (todayWh / 1000 * rate).toFixed(2);
-        } else {
-          savingYen.textContent = "--";
-          todaySavingYen.textContent = "--";
-        }
+
+      batteryBody.classList.remove("charging","discharging");
+      if (finite(ba) && Number(ba) > .05) {
+        batteryMode.textContent = "充電中";
+        chargeState.textContent = "充電中";
+        batteryFlowPower.textContent = finite(bw) ? `+${Math.abs(Number(bw)).toFixed(1)}` : "--";
+        batteryBody.classList.add("charging");
+        document.documentElement.style.setProperty("--battery-glow","rgba(39,232,135,.35)");
+      } else if (finite(ba) && Number(ba) < -.05) {
+        batteryMode.textContent = "放電中";
+        chargeState.textContent = "放電中";
+        batteryFlowPower.textContent = finite(bw) ? Math.abs(Number(bw)).toFixed(1) : "--";
+        batteryBody.classList.add("discharging");
+        document.documentElement.style.setProperty("--battery-glow","rgba(255,155,81,.3)");
+      } else if (finite(ba)) {
+        batteryMode.textContent = "待機";
+        chargeState.textContent = "待機";
+        batteryFlowPower.textContent = finite(bw) ? Math.abs(Number(bw)).toFixed(1) : "0.0";
+        document.documentElement.style.setProperty("--battery-glow","rgba(39,232,135,.07)");
       }
+
+      renogyError.classList.toggle("visible", measurements.renogy.ok === 0);
     }
 
-    rateInput.addEventListener("input", () => {
-      const rate = Number(rateInput.value);
-      if (Number.isFinite(rate) && rate >= 0) localStorage.setItem("renogyElectricityRate", String(rate));
+    function commitDataSet() {
+      Object.entries(pendingData).forEach(([key,value]) => {
+        if (RENOGY_KEYS.has(key)) measurements.renogy[key] = value;
+        else if (SHUNT_KEYS.has(key)) measurements.shunt[key] = value;
+        else if (key === "loadw") measurements.derived.loadw = value;
+      });
+      pendingData = {};
       updateEnergyUI();
-    });
+      lastUpdated.textContent = new Intl.DateTimeFormat("ja-JP", {hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date());
+    }
 
     function parseLine(rawLine) {
       const line = rawLine.trim();
@@ -429,16 +391,11 @@
       if (!VALID_KEYS.has(key) || value === "") return;
 
       if (key === "end") {
-        if (value === "1") lastUpdated.textContent = new Intl.DateTimeFormat("ja-JP", {hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date());
+        if (value === "1") commitDataSet();
         return;
       }
-      if (key === "state") {
-        chargeState.textContent = STATE_LABELS[Number.parseInt(value,10)] ?? "不明";
-        return;
-      }
-      liveData[key] = Number(value);
-      setValue(key, value);
-      updateEnergyUI();
+      const number = Number(value);
+      if (Number.isFinite(number)) pendingData[key] = number;
     }
 
     function flushUnterminatedValues() {
@@ -459,12 +416,12 @@
       textBuffer = lines.pop() ?? "";
       lines.forEach(parseLine);
       clearTimeout(notificationFlushTimer);
-      if (textBuffer) notificationFlushTimer = setTimeout(flushUnterminatedValues,80);
+      if (textBuffer) notificationFlushTimer = setTimeout(flushUnterminatedValues,160);
       if (textBuffer.length > 1024) { textBuffer=""; decoder=new TextDecoder("utf-8"); }
     }
     function handleDisconnected() {
       if (txCharacteristic) txCharacteristic.removeEventListener("characteristicvaluechanged",handleCharacteristicValueChanged);
-      txCharacteristic=null; textBuffer=""; clearTimeout(notificationFlushTimer); notificationFlushTimer=null; decoder=new TextDecoder("utf-8");
+      txCharacteristic=null; textBuffer=""; pendingData={}; clearTimeout(notificationFlushTimer); notificationFlushTimer=null; decoder=new TextDecoder("utf-8");
       setConnectionState("","未接続"); connectButton.textContent="再接続"; connectButton.disabled=false; isConnecting=false;
     }
     function readableError(error) {
