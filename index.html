@@ -138,6 +138,7 @@
     .card-value { margin-top: 7px; font-size: clamp(1.25rem, 6vw, 1.65rem); font-weight: 850; line-height: 1.1; white-space: nowrap; }
     .unit { margin-left: 3px; color: #83978d; font-size: .52em; }
     footer { margin-top: 25px; color: #61736a; font-size: .66rem; text-align: center; }
+    .app-version { display: inline-block; margin-left: 6px; padding: 2px 6px; border: 1px solid rgba(255,255,255,.08); border-radius: 999px; color: #82958b; font-size: .92em; letter-spacing: .04em; }
 
     @media (min-width: 620px) {
       .app { padding-inline: 22px; }
@@ -249,7 +250,7 @@
       <article class="card"><div class="card-label">使用電力（推定）</div><div class="card-value"><span data-value="loadw">--</span><span class="unit">W</span></div></article>
       <article class="card"><div class="card-label">コントローラー温度</div><div class="card-value"><span data-value="temp">--</span><span class="unit">℃</span></div></article>
     </section>
-    <footer>ESP32 BLE · Nordic UART Service</footer>
+    <footer>ESP32 BLE · Nordic UART Service <span class="app-version">v2.0.0</span></footer>
   </main>
 
   <script>
