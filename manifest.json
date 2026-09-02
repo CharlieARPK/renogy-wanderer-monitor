@@ -1,0 +1,27 @@
+{
+  "name": "Renogy Monitor Solar Flow",
+  "short_name": "Renogy Monitor",
+  "description": "ESP32 BLEで太陽光発電、バッテリー、使用電力を確認するモニター",
+  "lang": "ja",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050b09",
+  "theme_color": "#06110d",
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
