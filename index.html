@@ -209,7 +209,7 @@
             <div class="pack-content">
               <span class="pack-label">BATTERY</span>
               <strong class="pack-soc"><span data-value="soc">--</span><small>%</small></strong>
-              <span class="pack-charge"><span id="batteryMode">待機</span> <strong><span id="batteryFlowPower">--</span> W</strong></span>
+              <span class="pack-charge"><span id="batteryMode">--</span> <strong><span id="batteryFlowPower">--</span> W</strong></span>
             </div>
           </div>
         </div>
@@ -255,7 +255,7 @@
       <article class="card"><div class="card-label">使用電力（推定）</div><div class="card-value"><span data-value="loadw">--</span><span class="unit">W</span></div></article>
       <article class="card"><div class="card-label">コントローラー温度</div><div class="card-value"><span data-value="temp">--</span><span class="unit">℃</span></div></article>
     </section>
-    <footer>ESP32 BLE · Nordic UART Service <span class="app-version">v2.1.0</span></footer>
+    <footer>ESP32 BLE · Nordic UART Service <span class="app-version">v2.1.1</span></footer>
   </main>
 
   <script>
@@ -308,7 +308,7 @@
     function setValue(key, value) {
       document.querySelectorAll(`[data-value="${key}"]`).forEach((element) => { element.textContent = value; });
     }
-    function finite(value) { return Number.isFinite(Number(value)); }
+    function finite(value) { return Number.isFinite(value); }
     function fixed(value, digits) { return finite(value) ? Number(value).toFixed(digits) : "--"; }
     function signed(value, digits) {
       if (!finite(value)) return "--";
@@ -368,7 +368,7 @@
       } else if (finite(ba)) {
         batteryMode.textContent = "待機";
         chargeState.textContent = "待機";
-        batteryFlowPower.textContent = finite(bw) ? Math.abs(Number(bw)).toFixed(1) : "0.0";
+        batteryFlowPower.textContent = finite(bw) ? Math.abs(Number(bw)).toFixed(1) : "--";
         document.documentElement.style.setProperty("--battery-glow","rgba(39,232,135,.07)");
       }
 
